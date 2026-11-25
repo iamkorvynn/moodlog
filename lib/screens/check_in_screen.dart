@@ -243,13 +243,15 @@ class _CheckInScreenState extends State<CheckInScreen> {
                           color: colors.onSecondaryContainer,
                         ),
                         const SizedBox(width: 8),
-                        Text(
-                          isEditing
-                              ? 'Editing a past day check-in'
-                              : 'Logging a check-in for a past day',
-                          style: textTheme.labelMedium?.copyWith(
-                            color: colors.onSecondaryContainer,
-                            fontWeight: FontWeight.w600,
+                        Expanded(
+                          child: Text(
+                            isEditing
+                                ? 'Editing a past day check-in'
+                                : 'Logging a check-in for a past day',
+                            style: textTheme.labelMedium?.copyWith(
+                              color: colors.onSecondaryContainer,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ],
