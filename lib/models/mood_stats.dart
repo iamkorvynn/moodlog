@@ -110,3 +110,22 @@ class TrendStats {
   final int entriesLast7Days;
   final int entriesLast30Days;
 }
+
+/// Summary of entries logged within a single calendar month.
+class MonthlySummary {
+  const MonthlySummary({
+    required this.year,
+    required this.month,
+    required this.entryCount,
+    this.averageMood,
+    this.bestMood,
+    this.worstMood,
+  });
+
+  final int year;
+  final int month;
+  final int entryCount;
+  final double? averageMood;
+  final int? bestMood;
+  final int? worstMood;
+}
