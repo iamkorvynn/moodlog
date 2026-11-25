@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/mood_stats.dart';
 import '../state/mood_controller.dart';
 import '../utils/date_utils.dart';
+import '../utils/mood_insights_helper.dart';
 import '../utils/stats_calculator.dart';
 import '../widgets/calendar_heatmap.dart';
 import '../widgets/correlation_tile.dart';
@@ -174,7 +175,16 @@ class _PatternsScreenState extends State<PatternsScreen> {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 6),
+                  Text(
+                    MoodInsightsHelper.summarizeWeek(trends),
+                    key: const ValueKey('weekly-summary-caption'),
+                    style: textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                      height: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
                   _InsightRow(
                     label: '7-day average',
                     value: trends.average7Days != null
