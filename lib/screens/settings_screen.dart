@@ -147,6 +147,21 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _showMarkdownExportDialog(BuildContext context) {
+    return _showExportTextDialog(
+      context,
+      title: 'Export Journal (Markdown)',
+      payload: ExportFormatter.toMarkdownJournal(
+        entries: controller.entries,
+        settings: controller.settings,
+      ),
+      copyLabel: 'Copy Markdown',
+      copiedMessage: 'Markdown journal copied to clipboard.',
+      previewKey: const ValueKey('export-markdown-preview'),
+      copyButtonKey: const ValueKey('copy-export-markdown'),
+    );
+  }
+
   Future<void> _confirmClearAll(BuildContext context) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -364,6 +379,14 @@ class SettingsScreen extends StatelessWidget {
                 title: const Text('Export journal as plain text'),
                 subtitle: const Text('Readable summary of dates, moods, and notes'),
                 onTap: () => _showPlainTextExportDialog(context),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                key: const ValueKey('export-markdown-tile'),
+                leading: const Icon(Icons.article_outlined),
+                title: const Text('Export journal as Markdown'),
+                subtitle: const Text('Formatted headings and tags for notes apps'),
+                onTap: () => _showMarkdownExportDialog(context),
               ),
               const Divider(height: 1),
               ListTile(
