@@ -256,6 +256,10 @@ class SettingsScreen extends StatelessWidget {
             padding: const EdgeInsets.all(14),
             child: SegmentedButton<AppThemePreference>(
               key: const ValueKey('theme-mode-selector'),
+              showSelectedIcon: false,
+              style: SegmentedButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+              ),
               segments: AppThemePreference.values
                   .map(
                     (pref) => ButtonSegment<AppThemePreference>(
