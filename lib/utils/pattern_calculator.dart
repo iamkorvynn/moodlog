@@ -146,6 +146,36 @@ class PatternCalculator {
     );
   }
 
+  /// Summarizes entries falling within the given calendar [year] and [month].
+  static MonthlySummary monthlySummary(
+    List<MoodEntry> entries, {
+    required int year,
+    required int month,
+  }) {
+    final matching = entries
+        .where((e) => e.date.year == year && e.date.month == month)
+        .toList();
+    if (matching.isEmpty) {
+      return MonthlySummary(year: year, month: month, entryCount: 0);
+    }
+    var sum = 0;
+    var best = matching.first.mood;
+    var worst = matching.first.mood;
+    for (final entry in matching) {
+      sum += entry.mood;
+      if (entry.mood > best) best = entry.mood;
+      if (entry.mood < worst) worst = entry.mood;
+    }
+    return MonthlySummary(
+      year: year,
+      month: month,
+      entryCount: matching.length,
+      averageMood: sum / matching.length,
+      bestMood: best,
+      worstMood: worst,
+    );
+  }
+
   static TrendDirection _intraWindowDirection(
     List<MoodEntry> entries,
     int days, {
