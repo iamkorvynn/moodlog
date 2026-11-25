@@ -13,12 +13,14 @@ class EntryCard extends StatelessWidget {
     required this.settings,
     this.now,
     this.onTap,
+    this.onCopyTap,
   });
 
   final MoodEntry entry;
   final AppSettings settings;
   final DateTime? now;
   final VoidCallback? onTap;
+  final VoidCallback? onCopyTap;
 
   @override
   Widget build(BuildContext context) {
@@ -64,6 +66,20 @@ class EntryCard extends StatelessWidget {
                     settings: settings,
                     compact: true,
                   ),
+                  if (onCopyTap != null) ...[
+                    const SizedBox(width: 4),
+                    IconButton(
+                      key: ValueKey('copy-entry-${entry.dateKey}'),
+                      tooltip: 'Copy entry text',
+                      visualDensity: VisualDensity.compact,
+                      onPressed: onCopyTap,
+                      icon: Icon(
+                        Icons.copy_rounded,
+                        size: 18,
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ],
               ),
               if (entry.hasNote) ...[
