@@ -13,7 +13,7 @@ import 'mood_repository.dart';
 /// Starts completely empty of mood entries (only default tags are seeded).
 class SqfliteMoodRepository implements MoodRepository {
   SqfliteMoodRepository({
-    DatabaseFactory? this._databaseFactory,
+    this._databaseFactory,
     String? dbPath,
   }) : _customDbPath = dbPath;
 
