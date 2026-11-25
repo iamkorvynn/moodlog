@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/mood_stats.dart';
 import '../state/mood_controller.dart';
 import '../utils/date_utils.dart';
+import '../utils/stats_calculator.dart';
 import '../widgets/calendar_heatmap.dart';
 import '../widgets/correlation_tile.dart';
 import '../widgets/empty_state_card.dart';
@@ -59,6 +60,11 @@ class _PatternsScreenState extends State<PatternsScreen> {
     final series = controller.moodSeries(_chartDays);
     final frequencies = controller.tagFrequencies;
     final correlations = controller.tagCorrelations;
+    final monthly = StatsCalculator.monthlySummary(
+      controller.entries,
+      year: _calendarMonth.year,
+      month: _calendarMonth.month,
+    );
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
@@ -75,6 +81,40 @@ class _PatternsScreenState extends State<PatternsScreen> {
           today: controller.now,
           onMonthChanged: (next) => setState(() => _calendarMonth = next),
           onDaySelected: widget.onDaySelected,
+        ),
+        const SizedBox(height: 10),
+        Card(
+          color: colors.surfaceContainerLow,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
+              key: const ValueKey('monthly-summary-row'),
+              children: [
+                Icon(
+                  Icons.calendar_month_rounded,
+                  size: 18,
+                  color: colors.primary,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '${MoodDateUtils.monthYearLabel(_calendarMonth)}: ${monthly.entryCount} ${monthly.entryCount == 1 ? 'check-in' : 'check-ins'}',
+                    style: textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                if (monthly.averageMood != null)
+                  Text(
+                    'Avg ${monthly.averageMood!.toStringAsFixed(2)}',
+                    style: textTheme.labelMedium?.copyWith(
+                      color: colors.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
         const SizedBox(height: 16),
         if (controller.entries.isEmpty)
