@@ -107,7 +107,7 @@ class _PatternsScreenState extends State<PatternsScreen> {
                 ),
                 if (monthly.averageMood != null)
                   Text(
-                    'Avg ${monthly.averageMood!.toStringAsFixed(2)}',
+                    'Avg ${monthly.averageMood!.toStringAsFixed(2)} (${monthly.worstMood}–${monthly.bestMood})',
                     style: textTheme.labelMedium?.copyWith(
                       color: colors.primary,
                       fontWeight: FontWeight.w700,
