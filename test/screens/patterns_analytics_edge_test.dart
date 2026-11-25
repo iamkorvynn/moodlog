@@ -52,7 +52,7 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       expect(find.text('November 2026: 2 check-ins'), findsOneWidget);
-      expect(find.text('Avg 4.00'), findsOneWidget);
+      expect(find.text('Avg 4.00 (3–5)'), findsOneWidget);
 
       await tester.scrollUntilVisible(
         find.byKey(const ValueKey('calendar-prev-month')),
@@ -72,7 +72,7 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       expect(find.text('October 2026: 1 check-in'), findsOneWidget);
-      expect(find.text('Avg 3.00'), findsOneWidget);
+      expect(find.text('Avg 3.00 (3–3)'), findsOneWidget);
     });
 
     testWidgets('tapping a calendar day forwards selected date to callback', (
