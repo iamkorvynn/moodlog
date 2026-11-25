@@ -1,30 +1,23 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
-
 import 'package:moodlog/main.dart';
+import 'package:moodlog/services/in_memory_mood_repository.dart';
+import 'package:moodlog/services/notification_service.dart';
+import 'package:moodlog/state/mood_controller.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('MoodLogApp boots empty and displays Dashboard', (tester) async {
+    final controller = MoodController(
+      repository: InMemoryMoodRepository(),
+      notificationService: NoopNotificationService(),
+      clock: () => DateTime(2026, 11, 25, 19, 0),
+    );
+    await controller.load();
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+    await tester.pumpWidget(MoodLogApp(controller: controller));
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('MoodLog'), findsOneWidget);
+    expect(find.text('Not checked in yet'), findsOneWidget);
+    expect(find.text('Your mood log starts here'), findsOneWidget);
   });
 }
