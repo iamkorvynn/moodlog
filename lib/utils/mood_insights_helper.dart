@@ -27,4 +27,18 @@ class MoodInsightsHelper {
     }
     return 'Your 7-day average is $avgText/5 and $trendPhrase.';
   }
+
+  /// Produces a short encouraging streak subtitle for the Dashboard.
+  static String summarizeStreak(StreakInfo streak) {
+    if (streak.totalEntries == 0) {
+      return 'Start your first daily check-in today.';
+    }
+    if (streak.currentStreak == 0) {
+      return 'Log today to start a fresh streak (best: ${streak.longestStreak}d).';
+    }
+    if (!streak.checkedInToday) {
+      return '${streak.currentStreak}-day streak active — check in today to keep it going!';
+    }
+    return '${streak.currentStreak}-day streak kept alive today!';
+  }
 }
