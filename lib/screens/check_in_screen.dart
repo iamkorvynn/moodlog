@@ -310,9 +310,21 @@ class _CheckInScreenState extends State<CheckInScreen> {
                   maxLines: 6,
                   maxLength: 1000,
                   textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
                     hintText:
                         'Write a few sentences about your day, thoughts, or highlights...',
+                    suffixIcon: _noteController.text.isNotEmpty
+                        ? IconButton(
+                            key: const ValueKey('clear-note-button'),
+                            tooltip: 'Clear note',
+                            onPressed: () {
+                              _noteController.clear();
+                              setState(() {});
+                            },
+                            icon: const Icon(Icons.close_rounded),
+                          )
+                        : null,
                   ),
                   validator: (value) {
                     if (value != null && value.length > 1000) {
