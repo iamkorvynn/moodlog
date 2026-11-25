@@ -18,50 +18,56 @@ class StreakBanner extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    return Card(
-      color: colors.surfaceContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            Expanded(
-              child: _MetricTile(
-                icon: Icons.local_fire_department_rounded,
-                iconColor: colors.primary,
-                value: '${streakInfo.currentStreak}',
-                unit: streakInfo.currentStreak == 1 ? 'day' : 'days',
-                label: 'Current streak',
-                textTheme: textTheme,
-                colors: colors,
+    return Semantics(
+      container: true,
+      excludeSemantics: true,
+      label:
+          'Current streak ${streakInfo.currentStreak} days, longest streak ${streakInfo.longestStreak} days',
+      child: Card(
+        color: colors.surfaceContainer,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Expanded(
+                child: _MetricTile(
+                  icon: Icons.local_fire_department_rounded,
+                  iconColor: colors.primary,
+                  value: '${streakInfo.currentStreak}',
+                  unit: streakInfo.currentStreak == 1 ? 'day' : 'days',
+                  label: 'Current streak',
+                  textTheme: textTheme,
+                  colors: colors,
+                ),
               ),
-            ),
-            _Divider(color: colors.outlineVariant),
-            Expanded(
-              child: _MetricTile(
-                icon: Icons.emoji_events_rounded,
-                iconColor: colors.secondary,
-                value: '${streakInfo.longestStreak}',
-                unit: streakInfo.longestStreak == 1 ? 'day' : 'days',
-                label: 'Longest ever',
-                textTheme: textTheme,
-                colors: colors,
+              _Divider(color: colors.outlineVariant),
+              Expanded(
+                child: _MetricTile(
+                  icon: Icons.emoji_events_rounded,
+                  iconColor: colors.secondary,
+                  value: '${streakInfo.longestStreak}',
+                  unit: streakInfo.longestStreak == 1 ? 'day' : 'days',
+                  label: 'Longest ever',
+                  textTheme: textTheme,
+                  colors: colors,
+                ),
               ),
-            ),
-            _Divider(color: colors.outlineVariant),
-            Expanded(
-              child: _MetricTile(
-                icon: Icons.insights_rounded,
-                iconColor: colors.tertiary,
-                value: average7Days != null
-                    ? average7Days!.toStringAsFixed(1)
-                    : '—',
-                unit: average7Days != null ? '/ 5' : '',
-                label: '7-day avg',
-                textTheme: textTheme,
-                colors: colors,
+              _Divider(color: colors.outlineVariant),
+              Expanded(
+                child: _MetricTile(
+                  icon: Icons.insights_rounded,
+                  iconColor: colors.tertiary,
+                  value: average7Days != null
+                      ? average7Days!.toStringAsFixed(1)
+                      : '—',
+                  unit: average7Days != null ? '/ 5' : '',
+                  label: '7-day avg',
+                  textTheme: textTheme,
+                  colors: colors,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
