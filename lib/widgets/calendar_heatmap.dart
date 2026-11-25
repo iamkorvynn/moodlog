@@ -54,9 +54,10 @@ class CalendarHeatmap extends StatelessWidget {
       cells.add(
         Semantics(
           button: !isFuture,
+          excludeSemantics: true,
           label: moodLevel != null
-              ? '$dateKey: ${settings.labelFor(moodLevel)}'
-              : '$dateKey: no check-in',
+              ? '$dateKey${isToday ? ' (today)' : ''}: ${settings.labelFor(moodLevel)}'
+              : '$dateKey${isToday ? ' (today)' : ''}: no check-in',
           child: InkWell(
             key: ValueKey('calendar-day-$dateKey'),
             borderRadius: BorderRadius.circular(10),
