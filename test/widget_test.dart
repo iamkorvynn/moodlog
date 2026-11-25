@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:moodlog/main.dart';
 import 'package:moodlog/services/in_memory_mood_repository.dart';
 import 'package:moodlog/services/notification_service.dart';
@@ -18,6 +19,11 @@ void main() {
 
     expect(find.text('MoodLog'), findsOneWidget);
     expect(find.text('Not checked in yet'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Your mood log starts here'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Your mood log starts here'), findsOneWidget);
   });
 }
