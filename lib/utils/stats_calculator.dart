@@ -28,4 +28,10 @@ class StatsCalculator {
 
   static List<TagCorrelation> tagCorrelations(List<MoodEntry> entries) =>
       CorrelationCalculator.tagCorrelations(entries);
+
+  static MonthlySummary monthlySummary(
+    List<MoodEntry> entries, {
+    required int year,
+    required int month,
+  }) => PatternCalculator.monthlySummary(entries, year: year, month: month);
 }
