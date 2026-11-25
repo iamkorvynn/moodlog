@@ -49,6 +49,13 @@ class MoodEntry {
   /// Returns true when the entry includes a non-empty journal note.
   bool get hasNote => note.trim().isNotEmpty;
 
+  /// Counts whitespace-delimited words in [note].
+  int get wordCount {
+    final trimmed = note.trim();
+    if (trimmed.isEmpty) return 0;
+    return trimmed.split(RegExp(r'\s+')).length;
+  }
+
   /// Creates a copy with selectively replaced fields.
   MoodEntry copyWith({
     int? id,
