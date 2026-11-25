@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/mood_entry.dart';
+import '../models/mood_level.dart';
 import '../state/mood_controller.dart';
 import '../utils/date_utils.dart';
 import '../widgets/empty_state_card.dart';
@@ -16,12 +17,14 @@ class DashboardScreen extends StatelessWidget {
     required this.onCheckInTap,
     required this.onEditEntryTap,
     required this.onViewAllJournal,
+    this.onQuickMoodTap,
   });
 
   final MoodController controller;
   final VoidCallback onCheckInTap;
   final ValueChanged<MoodEntry> onEditEntryTap;
   final VoidCallback onViewAllJournal;
+  final ValueChanged<int>? onQuickMoodTap;
 
   @override
   Widget build(BuildContext context) {
@@ -31,17 +34,39 @@ class DashboardScreen extends StatelessWidget {
     final streakInfo = controller.streakInfo;
     final trendStats = controller.trendStats;
     final recent = controller.recentEntries(limit: 4);
+    final greeting = MoodDateUtils.greetingForHour(controller.now.hour);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
       children: [
-        Text(
-          MoodDateUtils.fullDateLabel(controller.now),
-          style: textTheme.labelLarge?.copyWith(
-            color: colors.onSurfaceVariant,
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                '$greeting • ${MoodDateUtils.fullDateLabel(controller.now)}',
+                style: textTheme.labelLarge?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            ),
+            Container(
+              key: const ValueKey('weekly-progress-pill'),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: colors.secondaryContainer.withValues(alpha: 0.7),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(
+                '${trendStats.entriesLast7Days}/7 this week',
+                style: textTheme.labelSmall?.copyWith(
+                  color: colors.onSecondaryContainer,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 6),
         Text(
           todayEntry != null
               ? 'Today is checked in'
@@ -56,6 +81,7 @@ class DashboardScreen extends StatelessWidget {
           controller: controller,
           onCheckInTap: onCheckInTap,
           onEditEntryTap: onEditEntryTap,
+          onQuickMoodTap: onQuickMoodTap,
         ),
         const SizedBox(height: 16),
         StreakBanner(
@@ -113,17 +139,20 @@ class _TodayStatusCard extends StatelessWidget {
     required this.controller,
     required this.onCheckInTap,
     required this.onEditEntryTap,
+    this.onQuickMoodTap,
   });
 
   final MoodEntry? todayEntry;
   final MoodController controller;
   final VoidCallback onCheckInTap;
   final ValueChanged<MoodEntry> onEditEntryTap;
+  final ValueChanged<int>? onQuickMoodTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final brightness = Theme.of(context).brightness;
 
     if (todayEntry == null) {
       return Card(
@@ -156,6 +185,36 @@ class _TodayStatusCard extends StatelessWidget {
                   color: colors.onPrimaryContainer.withValues(alpha: 0.85),
                 ),
               ),
+              if (onQuickMoodTap != null) ...[
+                const SizedBox(height: 14),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: MoodLevel.values.map((level) {
+                    final color = level.colorFor(brightness);
+                    return Semantics(
+                      button: true,
+                      label:
+                          'Quick check-in ${controller.settings.labelFor(level)}',
+                      child: InkWell(
+                        key: ValueKey('quick-mood-${level.score}'),
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () => onQuickMoodTap!(level.score),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colors.surface.withValues(alpha: 0.72),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(level.icon, color: color, size: 24),
+                        ),
+                      ),
+                    );
+                  }).toList(growable: false),
+                ),
+              ],
               const SizedBox(height: 16),
               FilledButton.icon(
                 key: const ValueKey('dashboard-checkin-now'),
