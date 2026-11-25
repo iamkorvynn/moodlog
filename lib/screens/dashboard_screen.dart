@@ -4,6 +4,7 @@ import '../models/mood_entry.dart';
 import '../models/mood_level.dart';
 import '../state/mood_controller.dart';
 import '../utils/date_utils.dart';
+import '../utils/mood_insights_helper.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/entry_card.dart';
 import '../widgets/mood_badge.dart';
@@ -75,7 +76,15 @@ class DashboardScreen extends StatelessWidget {
             fontWeight: FontWeight.w800,
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 4),
+        Text(
+          MoodInsightsHelper.summarizeStreak(streakInfo),
+          key: const ValueKey('dashboard-streak-subtitle'),
+          style: textTheme.bodySmall?.copyWith(
+            color: colors.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 14),
         _TodayStatusCard(
           todayEntry: todayEntry,
           controller: controller,
