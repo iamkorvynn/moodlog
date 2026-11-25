@@ -32,6 +32,7 @@ class MoodSelector extends StatelessWidget {
             child: Semantics(
               button: true,
               selected: isSelected,
+              excludeSemantics: true,
               label: 'Mood ${level.score}: $label',
               child: InkWell(
                 key: ValueKey('mood-option-${level.score}'),
