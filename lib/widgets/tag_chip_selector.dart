@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/mood_tag.dart';
+import 'text_prompt_dialog.dart';
 
 /// Selectable wrap of mood tags with an action to add custom tags.
 class TagChipSelector extends StatelessWidget {
@@ -18,41 +19,16 @@ class TagChipSelector extends StatelessWidget {
   final Future<void> Function(String name)? onAddCustomTag;
 
   Future<void> _promptNewTag(BuildContext context) async {
-    final controller = TextEditingController();
-    final created = await showDialog<String>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('Add Custom Tag'),
-          content: TextField(
-            key: const ValueKey('custom-tag-input'),
-            controller: controller,
-            autofocus: true,
-            textCapitalization: TextCapitalization.words,
-            maxLength: 24,
-            decoration: const InputDecoration(
-              hintText: 'e.g., Reading, Meditation, Commute',
-              labelText: 'Tag name',
-            ),
-            onSubmitted: (value) =>
-                Navigator.of(dialogContext).pop(value.trim()),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              key: const ValueKey('confirm-add-tag'),
-              onPressed: () =>
-                  Navigator.of(dialogContext).pop(controller.text.trim()),
-              child: const Text('Add'),
-            ),
-          ],
-        );
-      },
+    final created = await TextPromptDialog.show(
+      context,
+      title: 'Add Custom Tag',
+      labelText: 'Tag name',
+      confirmLabel: 'Add',
+      hintText: 'e.g., Reading, Meditation, Commute',
+      textCapitalization: TextCapitalization.words,
+      inputKey: const ValueKey('custom-tag-input'),
+      confirmKey: const ValueKey('confirm-add-tag'),
     );
-    controller.dispose();
 
     if (created != null && created.isNotEmpty && onAddCustomTag != null) {
       await onAddCustomTag!(created);
