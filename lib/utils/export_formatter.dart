@@ -68,4 +68,32 @@ class ExportFormatter {
     final sections = sorted.map((e) => entryToPlainText(e, settings));
     return 'MoodLog Journal (${sorted.length} entries)\n\n${sections.join('\n\n---\n\n')}';
   }
+
+  /// Formats all [entries] as a clean Markdown journal document.
+  static String toMarkdownJournal({
+    required List<MoodEntry> entries,
+    required AppSettings settings,
+  }) {
+    if (entries.isEmpty) {
+      return '# MoodLog Journal\n\n_No entries logged yet._';
+    }
+    final sorted = List<MoodEntry>.from(entries)
+      ..sort((a, b) => b.dateKey.compareTo(a.dateKey));
+    final buffer = StringBuffer()
+      ..writeln('# MoodLog Journal (${sorted.length} entries)')
+      ..writeln();
+    for (final entry in sorted) {
+      final label = settings.labelFor(MoodLevel.fromScore(entry.mood));
+      buffer.writeln('## ${entry.dateKey} — $label (${entry.mood}/5)');
+      if (entry.tags.isNotEmpty) {
+        buffer.writeln('**Tags:** ${entry.tags.join(', ')}');
+      }
+      if (entry.hasNote) {
+        buffer.writeln();
+        buffer.writeln(entry.note.trim());
+      }
+      buffer.writeln();
+    }
+    return buffer.toString().trimRight();
+  }
 }
