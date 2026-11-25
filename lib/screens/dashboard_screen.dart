@@ -169,11 +169,15 @@ class _TodayStatusCard extends StatelessWidget {
                     color: colors.onPrimaryContainer,
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    'Not checked in yet',
-                    style: textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: colors.onPrimaryContainer,
+                  Expanded(
+                    child: Text(
+                      'Not checked in yet',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: colors.onPrimaryContainer,
+                      ),
                     ),
                   ),
                 ],
@@ -243,13 +247,17 @@ class _TodayStatusCard extends StatelessWidget {
                   size: 20,
                 ),
                 const SizedBox(width: 8),
-                Text(
-                  'Checked in today',
-                  style: textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
+                Expanded(
+                  child: Text(
+                    'Checked in today',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 8),
                 MoodBadge(
                   moodScore: entry.mood,
                   settings: controller.settings,
