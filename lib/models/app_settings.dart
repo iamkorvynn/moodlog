@@ -149,4 +149,8 @@ class AppSettings {
     themePreference,
     Object.hashAll(moodLabels.entries.map((e) => Object.hash(e.key, e.value))),
   );
+
+  @override
+  String toString() =>
+      'AppSettings(reminder: $reminderEnabled @$reminderHour:$reminderMinute, theme: ${themePreference.storageKey})';
 }
