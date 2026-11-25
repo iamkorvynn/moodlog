@@ -197,7 +197,11 @@ class SettingsScreen extends StatelessWidget {
               SwitchListTile(
                 key: const ValueKey('reminder-toggle'),
                 title: const Text('Daily check-in reminder'),
-                subtitle: const Text('Gentle nudge to log today’s mood'),
+                subtitle: Text(
+                  settings.reminderEnabled
+                      ? 'Scheduled daily at ${ExportFormatter.formatTimeOfDay(settings.reminderHour, settings.reminderMinute)}'
+                      : 'Reminders paused',
+                ),
                 value: settings.reminderEnabled,
                 onChanged: (enabled) async {
                   final granted = await controller.updateReminder(
