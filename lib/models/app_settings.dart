@@ -64,6 +64,10 @@ class AppSettings {
   TimeOfDay get reminderTime =>
       TimeOfDay(hour: reminderHour, minute: reminderMinute);
 
+  /// True when reminder is enabled at the default 9:00 PM schedule.
+  bool get isDefaultReminder =>
+      reminderEnabled && reminderHour == 21 && reminderMinute == 0;
+
   /// Resolves the active label for [level].
   String labelFor(MoodLevel level) => level.labelWith(moodLabels);
 
