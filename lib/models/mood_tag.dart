@@ -81,4 +81,7 @@ class MoodTag {
 
   @override
   int get hashCode => Object.hash(id, name, isDefault, createdAt);
+
+  @override
+  String toString() => 'MoodTag(name: $name, isDefault: $isDefault)';
 }
