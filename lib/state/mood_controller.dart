@@ -13,12 +13,10 @@ import '../utils/stats_calculator.dart';
 /// Application state controller coordinating persistence, analytics, and reminders.
 class MoodController extends ChangeNotifier {
   MoodController({
-    required MoodRepository repository,
-    required NotificationService notificationService,
+    required MoodRepository this._repository,
+    required NotificationService this._notificationService,
     DateTime Function()? clock,
-  }) : _repository = repository,
-       _notificationService = notificationService,
-       _clock = clock ?? DateTime.now;
+  }) : _clock = clock ?? DateTime.now;
 
   final MoodRepository _repository;
   final NotificationService _notificationService;
