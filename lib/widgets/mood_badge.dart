@@ -24,6 +24,7 @@ class MoodBadge extends StatelessWidget {
     final label = settings.labelFor(level);
 
     return Semantics(
+      excludeSemantics: true,
       label: 'Mood: $label',
       child: Container(
         padding: EdgeInsets.symmetric(
