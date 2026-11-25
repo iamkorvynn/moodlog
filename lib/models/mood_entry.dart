@@ -86,11 +86,20 @@ class MoodEntry {
 
   /// Hydrates an entry from a SQLite row map.
   factory MoodEntry.fromMap(Map<String, Object?> map) {
-    final rawTags = map['tags_json'] as String? ?? '[]';
-    final decoded = jsonDecode(rawTags);
-    final tagList = decoded is List
-        ? decoded.map((item) => item.toString()).toList(growable: false)
-        : const <String>[];
+    final rawTags = (map['tags_json'] as String?)?.trim() ?? '';
+    List<String> tagList = const <String>[];
+    if (rawTags.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(rawTags);
+        if (decoded is List) {
+          tagList = decoded
+              .map((item) => item.toString())
+              .toList(growable: false);
+        }
+      } on FormatException {
+        tagList = const <String>[];
+      }
+    }
 
     return MoodEntry(
       id: map['id'] as int?,
