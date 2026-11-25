@@ -105,6 +105,9 @@ class _HomeShellState extends State<HomeShell> {
           floatingActionButton: showFab
               ? FloatingActionButton.extended(
                   key: const ValueKey('home-checkin-fab'),
+                  tooltip: widget.controller.todayEntry != null
+                      ? 'Edit today’s mood check-in'
+                      : 'Log today’s mood check-in',
                   onPressed: () => _openCheckIn(),
                   icon: Icon(
                     widget.controller.todayEntry != null
@@ -125,21 +128,25 @@ class _HomeShellState extends State<HomeShell> {
             },
             destinations: const [
               NavigationDestination(
+                key: ValueKey('nav-dashboard'),
                 icon: Icon(Icons.home_outlined),
                 selectedIcon: Icon(Icons.home_rounded),
                 label: 'Dashboard',
               ),
               NavigationDestination(
+                key: ValueKey('nav-journal'),
                 icon: Icon(Icons.book_outlined),
                 selectedIcon: Icon(Icons.book_rounded),
                 label: 'Journal',
               ),
               NavigationDestination(
+                key: ValueKey('nav-patterns'),
                 icon: Icon(Icons.insights_outlined),
                 selectedIcon: Icon(Icons.insights_rounded),
                 label: 'Patterns',
               ),
               NavigationDestination(
+                key: ValueKey('nav-settings'),
                 icon: Icon(Icons.settings_outlined),
                 selectedIcon: Icon(Icons.settings_rounded),
                 label: 'Settings',
