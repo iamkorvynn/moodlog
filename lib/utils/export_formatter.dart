@@ -54,4 +54,18 @@ class ExportFormatter {
     }
     return buffer.toString().trimRight();
   }
+
+  /// Formats all [entries] into a readable plain-text journal sorted newest-first.
+  static String toPlainTextJournal({
+    required List<MoodEntry> entries,
+    required AppSettings settings,
+  }) {
+    if (entries.isEmpty) {
+      return 'MoodLog Journal\n\nNo entries logged yet.';
+    }
+    final sorted = List<MoodEntry>.from(entries)
+      ..sort((a, b) => b.dateKey.compareTo(a.dateKey));
+    final sections = sorted.map((e) => entryToPlainText(e, settings));
+    return 'MoodLog Journal (${sorted.length} entries)\n\n${sections.join('\n\n---\n\n')}';
+  }
 }
