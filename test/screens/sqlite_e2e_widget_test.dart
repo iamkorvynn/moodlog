@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:moodlog/main.dart';
 import 'package:moodlog/services/notification_service.dart';
 import 'package:moodlog/services/sqflite_mood_repository.dart';
