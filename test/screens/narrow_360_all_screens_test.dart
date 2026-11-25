@@ -37,16 +37,19 @@ void main() {
       await tester.pump();
       expect(tester.takeException(), isNull);
 
-      await tester.tap(find.byKey(const ValueKey('nav-journal')));
+      await tester.tap(find.text('Journal'));
       await tester.pump();
+      expect(find.byKey(const ValueKey('journal-search-field')), findsOneWidget);
       expect(tester.takeException(), isNull);
 
-      await tester.tap(find.byKey(const ValueKey('nav-patterns')));
+      await tester.tap(find.text('Patterns'));
       await tester.pump();
+      expect(find.text('November 2026'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
-      await tester.tap(find.byKey(const ValueKey('nav-settings')));
+      await tester.tap(find.text('Settings'));
       await tester.pump();
+      expect(find.text('Daily Reminder'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });
