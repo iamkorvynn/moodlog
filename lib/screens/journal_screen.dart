@@ -1,12 +1,14 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/mood_entry.dart';
 import '../models/mood_level.dart';
 import '../state/mood_controller.dart';
+import '../utils/export_formatter.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/entry_card.dart';
 
-/// Searchable journal history screen with mood filtering and tap-to-edit.
+/// Searchable journal history screen with mood/tag filtering and tap-to-edit.
 class JournalScreen extends StatefulWidget {
   const JournalScreen({
     super.key,
@@ -27,6 +29,7 @@ class _JournalScreenState extends State<JournalScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
   int? _moodFilter;
+  String? _tagFilter;
 
   @override
   void dispose() {
@@ -39,7 +42,22 @@ class _JournalScreenState extends State<JournalScreen> {
     setState(() {
       _query = '';
       _moodFilter = null;
+      _tagFilter = null;
     });
+  }
+
+  Future<void> _copyEntry(BuildContext context, MoodEntry entry) async {
+    final text = ExportFormatter.entryToPlainText(
+      entry,
+      widget.controller.settings,
+    );
+    await Clipboard.setData(ClipboardData(text: text));
+    if (!context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      const SnackBar(content: Text('Journal entry copied to clipboard.')),
+    );
   }
 
   @override
@@ -48,8 +66,12 @@ class _JournalScreenState extends State<JournalScreen> {
     final filtered = widget.controller.filterEntries(
       query: _query,
       moodFilter: _moodFilter,
+      tagFilter: _tagFilter,
     );
     final settings = widget.controller.settings;
+    final hasActiveFilters =
+        _query.trim().isNotEmpty || _moodFilter != null || _tagFilter != null;
+    final availableTags = widget.controller.tags;
 
     return Column(
       children: [
@@ -116,7 +138,67 @@ class _JournalScreenState extends State<JournalScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 6),
+        if (allEntries.isNotEmpty) ...[
+          SizedBox(
+            height: 44,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: FilterChip(
+                    key: const ValueKey('journal-tag-filter-all'),
+                    label: const Text('All tags'),
+                    selected: _tagFilter == null,
+                    onSelected: (_) => setState(() => _tagFilter = null),
+                  ),
+                ),
+                ...availableTags.map((tag) {
+                  final selected = _tagFilter == tag.name;
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: FilterChip(
+                      key: ValueKey('journal-tag-filter-${tag.name}'),
+                      label: Text(tag.name),
+                      selected: selected,
+                      onSelected: (_) {
+                        setState(() {
+                          _tagFilter = selected ? null : tag.name;
+                        });
+                      },
+                    ),
+                  );
+                }),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 4, 18, 4),
+            child: Row(
+              children: [
+                Text(
+                  hasActiveFilters
+                      ? 'Showing ${filtered.length} of ${allEntries.length} entries'
+                      : '${allEntries.length} ${allEntries.length == 1 ? 'entry' : 'entries'}',
+                  key: const ValueKey('journal-result-count'),
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                if (hasActiveFilters) ...[
+                  const Spacer(),
+                  TextButton(
+                    key: const ValueKey('journal-clear-all-filters'),
+                    onPressed: _clearFilters,
+                    child: const Text('Reset'),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+        const SizedBox(height: 4),
         Expanded(
           child: allEntries.isEmpty
               ? ListView(
@@ -158,6 +240,7 @@ class _JournalScreenState extends State<JournalScreen> {
                       settings: settings,
                       now: widget.controller.now,
                       onTap: () => widget.onEntryTap(entry),
+                      onCopyTap: () => _copyEntry(context, entry),
                     );
                   },
                 ),
