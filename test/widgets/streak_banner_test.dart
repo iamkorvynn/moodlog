@@ -17,7 +17,7 @@ void main() {
       expect(find.text('Current streak'), findsOneWidget);
       expect(find.text('Longest ever'), findsOneWidget);
       expect(find.text('7-day avg'), findsOneWidget);
-      expect(find.text('—'), findsOneWidget);
+      expect(find.text('—', findRichText: true), findsOneWidget);
     });
 
     testWidgets('formats singular/plural days and average mood', (tester) async {
