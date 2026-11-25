@@ -31,12 +31,13 @@ class _HomeShellState extends State<HomeShell> {
     'Settings',
   ];
 
-  Future<void> _openCheckIn({DateTime? date}) async {
+  Future<void> _openCheckIn({DateTime? date, int? initialMood}) async {
     final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => CheckInScreen(
           controller: widget.controller,
           initialDate: date,
+          initialMood: initialMood,
         ),
       ),
     );
@@ -70,6 +71,7 @@ class _HomeShellState extends State<HomeShell> {
             onCheckInTap: () => _openCheckIn(),
             onEditEntryTap: _openEntry,
             onViewAllJournal: () => setState(() => _selectedIndex = 1),
+            onQuickMoodTap: (mood) => _openCheckIn(initialMood: mood),
           ),
           JournalScreen(
             controller: widget.controller,
