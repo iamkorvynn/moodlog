@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:moodlog/screens/journal_screen.dart';
@@ -55,6 +56,10 @@ void main() {
 
       expect(find.text('3 entries'), findsOneWidget);
 
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('journal-tag-filter-Exercise')),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('journal-tag-filter-Exercise')));
       await tester.pump();
       expect(find.text('Showing 1 of 3 entries'), findsOneWidget);
@@ -74,6 +79,23 @@ void main() {
     testWidgets('copies entry plain text with snackbar confirmation', (
       tester,
     ) async {
+      String? copiedText;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copiedText = (call.arguments as Map)['text'] as String?;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+
       await controller.saveCheckIn(
         date: now,
         mood: 5,
@@ -95,6 +117,9 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey('copy-entry-2026-11-25')));
       await tester.pump();
+      await tester.pump();
+      expect(copiedText, contains('2026-11-25 — Great (5/5)'));
+      expect(copiedText, contains('Quiet sunset walk.'));
       expect(find.text('Journal entry copied to clipboard.'), findsOneWidget);
     });
   });
