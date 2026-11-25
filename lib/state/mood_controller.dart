@@ -228,6 +228,14 @@ class MoodController extends ChangeNotifier {
     );
   }
 
+  /// Exports all entries as readable plain text.
+  String exportPlainText() {
+    return ExportFormatter.toPlainTextJournal(
+      entries: _entries,
+      settings: _settings,
+    );
+  }
+
   /// Clears all entries, custom tags, and resets settings and notifications.
   Future<void> clearAllData() async {
     await _repository.clearAllData();
