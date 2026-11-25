@@ -73,21 +73,30 @@ class SettingsScreen extends StatelessWidget {
 
     if (created != null && created.isNotEmpty && context.mounted) {
       await controller.addCustomTag(created);
+      if (!context.mounted) return;
+      _showSnackBar(context, 'Tag "$created" added.');
     }
   }
 
-  Future<void> _showExportDialog(BuildContext context) async {
-    final jsonPayload = controller.exportJson();
+  Future<void> _showExportTextDialog(
+    BuildContext context, {
+    required String title,
+    required String payload,
+    required String copyLabel,
+    required String copiedMessage,
+    required Key previewKey,
+    required Key copyButtonKey,
+  }) async {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Export MoodLog Data (JSON)'),
+        title: Text(title),
         content: SizedBox(
           width: double.maxFinite,
           child: SingleChildScrollView(
             child: SelectableText(
-              jsonPayload,
-              key: const ValueKey('export-json-preview'),
+              payload,
+              key: previewKey,
               style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
             ),
           ),
@@ -98,19 +107,43 @@ class SettingsScreen extends StatelessWidget {
             child: const Text('Close'),
           ),
           FilledButton.icon(
-            key: const ValueKey('copy-export-json'),
+            key: copyButtonKey,
             onPressed: () async {
-              await Clipboard.setData(ClipboardData(text: jsonPayload));
+              await Clipboard.setData(ClipboardData(text: payload));
               if (!dialogContext.mounted) return;
               Navigator.of(dialogContext).pop();
               if (!context.mounted) return;
-              _showSnackBar(context, 'Export JSON copied to clipboard.');
+              _showSnackBar(context, copiedMessage);
             },
             icon: const Icon(Icons.copy_rounded, size: 18),
-            label: const Text('Copy JSON'),
+            label: Text(copyLabel),
           ),
         ],
       ),
+    );
+  }
+
+  Future<void> _showExportDialog(BuildContext context) {
+    return _showExportTextDialog(
+      context,
+      title: 'Export MoodLog Data (JSON)',
+      payload: controller.exportJson(),
+      copyLabel: 'Copy JSON',
+      copiedMessage: 'Export JSON copied to clipboard.',
+      previewKey: const ValueKey('export-json-preview'),
+      copyButtonKey: const ValueKey('copy-export-json'),
+    );
+  }
+
+  Future<void> _showPlainTextExportDialog(BuildContext context) {
+    return _showExportTextDialog(
+      context,
+      title: 'Export Journal (Plain Text)',
+      payload: controller.exportPlainText(),
+      copyLabel: 'Copy Text',
+      copiedMessage: 'Plain-text journal copied to clipboard.',
+      previewKey: const ValueKey('export-text-preview'),
+      copyButtonKey: const ValueKey('copy-export-text'),
     );
   }
 
@@ -314,6 +347,14 @@ class SettingsScreen extends StatelessWidget {
               ),
               const Divider(height: 1),
               ListTile(
+                key: const ValueKey('export-text-tile'),
+                leading: const Icon(Icons.description_outlined),
+                title: const Text('Export journal as plain text'),
+                subtitle: const Text('Readable summary of dates, moods, and notes'),
+                onTap: () => _showPlainTextExportDialog(context),
+              ),
+              const Divider(height: 1),
+              ListTile(
                 key: const ValueKey('clear-all-data-tile'),
                 leading: Icon(Icons.delete_forever_rounded, color: colors.error),
                 title: Text(
@@ -326,6 +367,18 @@ class SettingsScreen extends StatelessWidget {
                 onTap: () => _confirmClearAll(context),
               ),
             ],
+          ),
+        ),
+        const SizedBox(height: 20),
+        _SectionTitle('Privacy & About', textTheme: textTheme),
+        const Card(
+          key: ValueKey('about-privacy-card'),
+          child: ListTile(
+            leading: Icon(Icons.lock_outline_rounded),
+            title: Text('MoodLog • 100% Local-Only'),
+            subtitle: Text(
+              'No accounts, no cloud sync, no trackers. Everything stays in your device SQLite database.',
+            ),
           ),
         ),
       ],
