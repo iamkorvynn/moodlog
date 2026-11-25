@@ -177,4 +177,8 @@ class MoodEntry {
     createdAt,
     updatedAt,
   );
+
+  @override
+  String toString() =>
+      'MoodEntry(dateKey: $dateKey, mood: $mood, tags: $tags, words: $wordCount)';
 }
