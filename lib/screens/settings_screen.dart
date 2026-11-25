@@ -323,6 +323,10 @@ class SettingsScreen extends StatelessWidget {
                           (tag) => InputChip(
                             key: ValueKey('custom-tag-chip-${tag.name}'),
                             label: Text(tag.name),
+                            deleteIcon: const Icon(
+                              Icons.close_rounded,
+                              size: 18,
+                            ),
                             onDeleted: () =>
                                 controller.deleteCustomTag(tag.name),
                           ),
