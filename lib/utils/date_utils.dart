@@ -38,6 +38,11 @@ class MoodDateUtils {
     return a.year == b.year && a.month == b.month && a.day == b.day;
   }
 
+  /// Returns true if [dt] falls on the same calendar day as [now].
+  static bool isToday(DateTime dt, {DateTime? now}) {
+    return isSameDay(dt, now ?? DateTime.now());
+  }
+
   /// Returns whole calendar days from [start] to [end] (DST-safe).
   static int daysBetween(DateTime start, DateTime end) {
     final utcStart = DateTime.utc(start.year, start.month, start.day);
