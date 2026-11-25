@@ -109,4 +109,12 @@ class MoodDateUtils {
     if (diff == -1) return 'Tomorrow';
     return fullDateLabel(target);
   }
+
+  /// Returns a warm greeting for the given 24-hour [hour].
+  static String greetingForHour(int hour) {
+    final normalized = hour.clamp(0, 23);
+    if (normalized < 12) return 'Good morning';
+    if (normalized < 17) return 'Good afternoon';
+    return 'Good evening';
+  }
 }
