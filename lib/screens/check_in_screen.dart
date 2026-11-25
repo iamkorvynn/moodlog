@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/mood_entry.dart';
+import '../models/mood_level.dart';
 import '../state/mood_controller.dart';
 import '../utils/date_utils.dart';
 import '../widgets/mood_selector.dart';
@@ -12,10 +13,12 @@ class CheckInScreen extends StatefulWidget {
     super.key,
     required this.controller,
     this.initialDate,
+    this.initialMood,
   });
 
   final MoodController controller;
   final DateTime? initialDate;
+  final int? initialMood;
 
   @override
   State<CheckInScreen> createState() => _CheckInScreenState();
@@ -45,7 +48,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
 
   void _loadForDate(DateTime date) {
     final existing = widget.controller.entryForDate(date);
-    _selectedMood = existing?.mood;
+    _selectedMood = existing?.mood ?? widget.initialMood;
     _noteController.text = existing?.note ?? '';
     _selectedTags = List<String>.from(existing?.tags ?? const <String>[]);
     _showMoodError = false;
@@ -164,10 +167,17 @@ class _CheckInScreenState extends State<CheckInScreen> {
     final textTheme = Theme.of(context).textTheme;
     final existing = _existingEntry;
     final isEditing = existing != null;
+    final isPastDate = !MoodDateUtils.isSameDay(
+      _selectedDate,
+      widget.controller.now,
+    );
     final dateLabel = MoodDateUtils.relativeDayLabel(
       _selectedDate,
       now: widget.controller.now,
     );
+    final selectedLevel = _selectedMood != null
+        ? MoodLevel.fromScore(_selectedMood!)
+        : null;
 
     return Scaffold(
       appBar: AppBar(
@@ -213,6 +223,39 @@ class _CheckInScreenState extends State<CheckInScreen> {
                     onTap: _pickDate,
                   ),
                 ),
+                if (isPastDate) ...[
+                  const SizedBox(height: 10),
+                  Container(
+                    key: const ValueKey('past-date-banner'),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colors.secondaryContainer.withValues(alpha: 0.7),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.history_rounded,
+                          size: 16,
+                          color: colors.onSecondaryContainer,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          isEditing
+                              ? 'Editing a past day check-in'
+                              : 'Logging a check-in for a past day',
+                          style: textTheme.labelMedium?.copyWith(
+                            color: colors.onSecondaryContainer,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 20),
                 Text(
                   'How are you feeling?',
@@ -231,6 +274,19 @@ class _CheckInScreenState extends State<CheckInScreen> {
                     });
                   },
                 ),
+                if (selectedLevel != null) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    '${widget.controller.settings.labelFor(selectedLevel)} — ${selectedLevel.description}',
+                    key: const ValueKey('selected-mood-description'),
+                    style: textTheme.bodySmall?.copyWith(
+                      color: selectedLevel.colorFor(
+                        Theme.of(context).brightness,
+                      ),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
                 if (_showMoodError) ...[
                   const SizedBox(height: 8),
                   Text(
