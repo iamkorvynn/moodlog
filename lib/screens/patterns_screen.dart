@@ -347,9 +347,13 @@ class _InsightRow extends StatelessWidget {
               ),
             ),
           ),
-          Text(
-            value,
-            style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.right,
+              style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+            ),
           ),
         ],
       ),
