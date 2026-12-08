@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/mood_level.dart';
 import '../models/mood_stats.dart';
 
 /// Displays how a tag correlates with higher or lower mood averages.
@@ -15,12 +16,13 @@ class CorrelationTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final brightness = Theme.of(context).brightness;
     final delta = correlation.delta;
     final sign = delta >= 0 ? '+' : '';
     final deltaColor = correlation.isPositive
-        ? const Color(0xFF3E8E7E)
+        ? MoodLevel.good.colorFor(brightness)
         : correlation.isNegative
-        ? const Color(0xFFD65A5A)
+        ? MoodLevel.awful.colorFor(brightness)
         : colors.onSurfaceVariant;
 
     return Semantics(
@@ -54,7 +56,7 @@ class CorrelationTile extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
               decoration: BoxDecoration(
                 color: deltaColor.withValues(alpha: 0.14),
                 borderRadius: BorderRadius.circular(999),
@@ -63,7 +65,7 @@ class CorrelationTile extends StatelessWidget {
                 '$sign${delta.toStringAsFixed(2)}',
                 style: textTheme.labelMedium?.copyWith(
                   color: deltaColor,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
             ),

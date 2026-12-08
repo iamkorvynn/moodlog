@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/app_settings.dart';
 import '../models/mood_entry.dart';
 import '../models/mood_level.dart';
+import '../theme/app_theme.dart';
 import '../utils/date_utils.dart';
 
 /// Interactive monthly calendar heatmap tinted by each day's logged mood color.
@@ -60,17 +61,17 @@ class CalendarHeatmap extends StatelessWidget {
               : '$dateKey${isToday ? ' (today)' : ''}: no check-in',
           child: InkWell(
             key: ValueKey('calendar-day-$dateKey'),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(12),
             onTap: isFuture ? null : () => onDaySelected(date),
             child: Container(
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: moodColor != null
-                    ? moodColor.withValues(alpha: 0.85)
+                    ? moodColor.withValues(alpha: 0.9)
                     : isFuture
-                    ? colors.surfaceContainerHighest.withValues(alpha: 0.25)
-                    : colors.surfaceContainerHighest.withValues(alpha: 0.5),
-                borderRadius: BorderRadius.circular(10),
+                    ? colors.surfaceContainer.withValues(alpha: 0.45)
+                    : colors.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(12),
                 border: isToday
                     ? Border.all(color: colors.primary, width: 2)
                     : null,
@@ -79,7 +80,7 @@ class CalendarHeatmap extends StatelessWidget {
                 '$day',
                 style: textTheme.labelMedium?.copyWith(
                   fontWeight: isToday || entry != null
-                      ? FontWeight.w700
+                      ? FontWeight.w800
                       : FontWeight.w500,
                   color: moodColor != null
                       ? Colors.white
@@ -100,93 +101,101 @@ class CalendarHeatmap extends StatelessWidget {
       DateTime(referenceToday.year, referenceToday.month, 1),
     );
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                IconButton(
-                  key: const ValueKey('calendar-prev-month'),
-                  tooltip: 'Previous month',
-                  onPressed: () => onMonthChanged(prevMonth),
-                  icon: const Icon(Icons.chevron_left_rounded),
-                ),
-                Expanded(
-                  child: Text(
-                    MoodDateUtils.monthYearLabel(firstOfMonth),
-                    textAlign: TextAlign.center,
-                    style: textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                IconButton(
-                  key: const ValueKey('calendar-next-month'),
-                  tooltip: 'Next month',
-                  onPressed: canGoNext ? () => onMonthChanged(nextMonth) : null,
-                  icon: const Icon(Icons.chevron_right_rounded),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: List.generate(7, (index) {
-                return Expanded(
-                  child: Text(
-                    MoodDateUtils.weekdayShortLabel(index + 1),
-                    textAlign: TextAlign.center,
-                    style: textTheme.labelSmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                );
-              }),
-            ),
-            const SizedBox(height: 8),
-            GridView.count(
-              crossAxisCount: 7,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 6,
-              crossAxisSpacing: 6,
-              children: cells,
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 10,
-              runSpacing: 6,
-              children: MoodLevel.values
-                  .map((level) {
-                    final color = level.colorFor(brightness);
-                    return Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 10,
-                          height: 10,
-                          decoration: BoxDecoration(
-                            color: color,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          settings.labelFor(level),
-                          style: textTheme.labelSmall?.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    );
-                  })
-                  .toList(growable: false),
-            ),
-          ],
+    return Container(
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: colors.outlineVariant.withValues(
+            alpha: brightness == Brightness.dark ? 0.35 : 0.55,
+          ),
         ),
+        boxShadow: AppTheme.softCardShadow(brightness),
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              IconButton(
+                key: const ValueKey('calendar-prev-month'),
+                tooltip: 'Previous month',
+                onPressed: () => onMonthChanged(prevMonth),
+                icon: const Icon(Icons.chevron_left_rounded),
+              ),
+              Expanded(
+                child: Text(
+                  MoodDateUtils.monthYearLabel(firstOfMonth),
+                  textAlign: TextAlign.center,
+                  style: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              IconButton(
+                key: const ValueKey('calendar-next-month'),
+                tooltip: 'Next month',
+                onPressed: canGoNext ? () => onMonthChanged(nextMonth) : null,
+                icon: const Icon(Icons.chevron_right_rounded),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: List.generate(7, (index) {
+              return Expanded(
+                child: Text(
+                  MoodDateUtils.weekdayShortLabel(index + 1),
+                  textAlign: TextAlign.center,
+                  style: textTheme.labelSmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              );
+            }),
+          ),
+          const SizedBox(height: 8),
+          GridView.count(
+            crossAxisCount: 7,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 6,
+            crossAxisSpacing: 6,
+            children: cells,
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 12,
+            runSpacing: 6,
+            children: MoodLevel.values
+                .map((level) {
+                  final color = level.colorFor(brightness);
+                  return Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 10,
+                        height: 10,
+                        decoration: BoxDecoration(
+                          color: color,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 5),
+                      Text(
+                        settings.labelFor(level),
+                        style: textTheme.labelSmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  );
+                })
+                .toList(growable: false),
+          ),
+        ],
       ),
     );
   }

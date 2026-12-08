@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/mood_stats.dart';
+import '../theme/app_theme.dart';
 
-/// Displays current streak, longest streak, and total check-ins in a warm hero card.
+/// Displays current streak, longest streak, and 7-day average in a warm Stitch-styled peach card.
 class StreakBanner extends StatelessWidget {
   const StreakBanner({
     super.key,
@@ -17,75 +18,69 @@ class StreakBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final brightness = Theme.of(context).brightness;
+    final isDark = brightness == Brightness.dark;
 
     return Semantics(
       container: true,
       excludeSemantics: true,
       label:
           'Current streak ${streakInfo.currentStreak} days, longest streak ${streakInfo.longestStreak} days',
-      child: Card(
-        color: colors.surfaceContainer,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Expanded(
-                child: _MetricTile(
-                  icon: Icons.local_fire_department_rounded,
-                  iconColor: colors.primary,
-                  value: '${streakInfo.currentStreak}',
-                  unit: streakInfo.currentStreak == 1 ? 'day' : 'days',
-                  label: 'Current streak',
-                  textTheme: textTheme,
-                  colors: colors,
-                ),
-              ),
-              _Divider(color: colors.outlineVariant),
-              Expanded(
-                child: _MetricTile(
-                  icon: Icons.emoji_events_rounded,
-                  iconColor: colors.secondary,
-                  value: '${streakInfo.longestStreak}',
-                  unit: streakInfo.longestStreak == 1 ? 'day' : 'days',
-                  label: 'Longest ever',
-                  textTheme: textTheme,
-                  colors: colors,
-                ),
-              ),
-              _Divider(color: colors.outlineVariant),
-              Expanded(
-                child: _MetricTile(
-                  icon: Icons.insights_rounded,
-                  iconColor: colors.tertiary,
-                  value: average7Days != null
-                      ? average7Days!.toStringAsFixed(1)
-                      : '—',
-                  unit: average7Days != null ? '/ 5' : '',
-                  label: '7-day avg',
-                  textTheme: textTheme,
-                  colors: colors,
-                ),
-              ),
-            ],
+      child: Container(
+        decoration: BoxDecoration(
+          color: colors.secondaryContainer.withValues(
+            alpha: isDark ? 0.65 : 0.78,
           ),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: colors.primary.withValues(alpha: isDark ? 0.25 : 0.16),
+          ),
+          boxShadow: AppTheme.softCardShadow(brightness),
+        ),
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          children: [
+            Expanded(
+              child: _MetricTile(
+                icon: Icons.local_fire_department_rounded,
+                iconColor: colors.primary,
+                value: '${streakInfo.currentStreak}',
+                unit: streakInfo.currentStreak == 1 ? 'day' : 'days',
+                label: 'Current streak',
+                textTheme: textTheme,
+                colors: colors,
+                highlight: true,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _MetricTile(
+                icon: Icons.emoji_events_rounded,
+                iconColor: colors.tertiary,
+                value: '${streakInfo.longestStreak}',
+                unit: streakInfo.longestStreak == 1 ? 'day' : 'days',
+                label: 'Longest ever',
+                textTheme: textTheme,
+                colors: colors,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _MetricTile(
+                icon: Icons.insights_rounded,
+                iconColor: colors.secondary,
+                value: average7Days != null
+                    ? average7Days!.toStringAsFixed(1)
+                    : '—',
+                unit: average7Days != null ? '/ 5' : '',
+                label: '7-day avg',
+                textTheme: textTheme,
+                colors: colors,
+              ),
+            ),
+          ],
         ),
       ),
-    );
-  }
-}
-
-class _Divider extends StatelessWidget {
-  const _Divider({required this.color});
-
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 1,
-      height: 44,
-      margin: const EdgeInsets.symmetric(horizontal: 8),
-      color: color.withValues(alpha: 0.4),
     );
   }
 }
@@ -99,6 +94,7 @@ class _MetricTile extends StatelessWidget {
     required this.label,
     required this.textTheme,
     required this.colors,
+    this.highlight = false,
   });
 
   final IconData icon;
@@ -108,42 +104,63 @@ class _MetricTile extends StatelessWidget {
   final String label;
   final TextTheme textTheme;
   final ColorScheme colors;
+  final bool highlight;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, color: iconColor, size: 22),
-        const SizedBox(height: 6),
-        RichText(
-          text: TextSpan(
-            style: textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: colors.onSurface,
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLowest.withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 30,
+            height: 30,
+            decoration: BoxDecoration(
+              color: iconColor.withValues(alpha: 0.14),
+              shape: BoxShape.circle,
             ),
-            children: [
-              TextSpan(text: value),
-              if (unit.isNotEmpty)
-                TextSpan(
-                  text: ' $unit',
-                  style: textTheme.labelSmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
+            alignment: Alignment.center,
+            child: Icon(icon, color: iconColor, size: 17),
+          ),
+          const SizedBox(height: 8),
+          RichText(
+            textAlign: TextAlign.center,
+            text: TextSpan(
+              style: textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+                color: highlight ? colors.primary : colors.onSurface,
+              ),
+              children: [
+                TextSpan(text: value),
+                if (unit.isNotEmpty)
+                  TextSpan(
+                    text: ' $unit',
+                    style: textTheme.labelSmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          label,
-          textAlign: TextAlign.center,
-          style: textTheme.labelSmall?.copyWith(
-            color: colors.onSurfaceVariant,
+          const SizedBox(height: 2),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: textTheme.labelSmall?.copyWith(
+              color: colors.onSurfaceVariant,
+              fontSize: 11,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

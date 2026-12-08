@@ -2,8 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/app_settings.dart';
 import '../models/mood_level.dart';
+import 'mood_face_avatar.dart';
 
-/// Displays a mood's distinct icon, adaptive color, and active label.
+/// Displays a mood's circular face, adaptive color, and active label in a soft pill.
 class MoodBadge extends StatelessWidget {
   const MoodBadge({
     super.key,
@@ -27,20 +28,26 @@ class MoodBadge extends StatelessWidget {
       excludeSemantics: true,
       label: 'Mood: $label',
       child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: compact ? 10 : 12,
-          vertical: compact ? 5 : 7,
+        padding: EdgeInsets.fromLTRB(
+          compact ? 6 : 7,
+          compact ? 4 : 5,
+          compact ? 11 : 13,
+          compact ? 4 : 5,
         ),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.16),
+          color: color.withValues(alpha: 0.14),
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: color.withValues(alpha: 0.45)),
+          border: Border.all(color: color.withValues(alpha: 0.36)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(level.icon, size: compact ? 16 : 18, color: color),
-            const SizedBox(width: 6),
+            MoodFaceAvatar(
+              level: level,
+              size: compact ? 20 : 24,
+              showHalo: false,
+            ),
+            const SizedBox(width: 7),
             Text(
               label,
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
