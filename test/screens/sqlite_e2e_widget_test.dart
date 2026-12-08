@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:moodlog/main.dart';
 import 'package:moodlog/services/notification_service.dart';
 import 'package:moodlog/services/sqflite_mood_repository.dart';
@@ -45,7 +46,11 @@ void main() {
 
     await tester.tap(find.text('Journal'));
     await tester.pump();
-    expect(find.text('1 entry'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(const ValueKey('journal-result-count'))).data,
+      '1 entry',
+    );
+    expect(find.text('November 2026'), findsOneWidget);
 
     await tester.runAsync(() async {
       await repo.close();

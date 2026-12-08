@@ -37,6 +37,11 @@ void main() {
       );
 
       expect(find.text('Not checked in yet'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Your mood log starts here'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('Your mood log starts here'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('dashboard-checkin-now')));
@@ -70,6 +75,7 @@ void main() {
 
       expect(find.text('Today is checked in'), findsOneWidget);
       expect(find.text('Checked in today'), findsOneWidget);
+      expect(find.byKey(const ValueKey('dashboard-week-strip')), findsOneWidget);
       expect(find.text('Wonderful morning walk.'), findsWidgets);
 
       await tester.tap(find.byKey(const ValueKey('dashboard-edit-today')));

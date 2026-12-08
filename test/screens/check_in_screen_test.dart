@@ -65,6 +65,8 @@ void main() {
         find.byKey(const ValueKey('journal-note-field')),
         'Calm afternoon with tea.',
       );
+      await tester.ensureVisible(find.byKey(const ValueKey('tag-chip-Sleep')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('tag-chip-Sleep')));
       await tester.pump();
 

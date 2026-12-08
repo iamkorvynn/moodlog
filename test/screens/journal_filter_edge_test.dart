@@ -54,7 +54,11 @@ void main() {
         ),
       );
 
-      expect(find.text('3 entries'), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(const ValueKey('journal-result-count'))).data,
+        '3 entries',
+      );
+      expect(find.text('November 2026'), findsOneWidget);
 
       await tester.ensureVisible(
         find.byKey(const ValueKey('journal-tag-filter-Exercise')),
@@ -73,7 +77,10 @@ void main() {
 
       await tester.tap(find.text('Clear filters'));
       await tester.pump();
-      expect(find.text('3 entries'), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(const ValueKey('journal-result-count'))).data,
+        '3 entries',
+      );
     });
 
     testWidgets('copies entry plain text with snackbar confirmation', (

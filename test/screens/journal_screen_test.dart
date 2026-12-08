@@ -87,5 +87,34 @@ void main() {
       await tester.pump();
       expect(tapped?.dateKey, '2026-11-24');
     });
+
+    testWidgets('groups journal entries under month headers', (tester) async {
+      await controller.saveCheckIn(
+        date: DateTime(2026, 10, 30),
+        mood: 3,
+        note: 'October reflection',
+      );
+      await controller.saveCheckIn(
+        date: DateTime(2026, 11, 25),
+        mood: 5,
+        note: 'November highlight',
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: JournalScreen(
+              controller: controller,
+              onEntryTap: (_) {},
+              onNewCheckInTap: () {},
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('November 2026'), findsOneWidget);
+      expect(find.text('October 2026'), findsOneWidget);
+      expect(find.text('1 entry'), findsNWidgets(2));
+    });
   });
 }
