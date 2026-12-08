@@ -1,7 +1,10 @@
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/mood_entry.dart';
+import '../models/mood_level.dart';
 import '../state/mood_controller.dart';
+import '../widgets/mood_face_avatar.dart';
 import 'check_in_screen.dart';
 import 'dashboard_screen.dart';
 import 'journal_screen.dart';
@@ -22,6 +25,7 @@ class HomeShell extends StatefulWidget {
 }
 
 class _HomeShellState extends State<HomeShell> {
+  static final DateFormat _headerDateFormat = DateFormat('EEE, MMM d');
   int _selectedIndex = 0;
 
   static const List<String> _titles = [
@@ -65,6 +69,9 @@ class _HomeShellState extends State<HomeShell> {
           );
         }
 
+        final colors = Theme.of(context).colorScheme;
+        final textTheme = Theme.of(context).textTheme;
+
         final pages = [
           DashboardScreen(
             controller: widget.controller,
@@ -89,12 +96,60 @@ class _HomeShellState extends State<HomeShell> {
 
         return Scaffold(
           appBar: AppBar(
-            title: Text(
-              _titles[_selectedIndex],
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
-            ),
+            title: _selectedIndex == 0
+                ? Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const MoodFaceAvatar(
+                        level: MoodLevel.good,
+                        size: 30,
+                        showHalo: true,
+                      ),
+                      const SizedBox(width: 10),
+                      Flexible(
+                        child: Text(
+                          _titles[0],
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                : Text(
+                    _titles[_selectedIndex],
+                    style: textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+            actions: [
+              if (_selectedIndex == 0)
+                Padding(
+                  padding: const EdgeInsets.only(right: 16),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colors.surfaceContainerLow,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: colors.outlineVariant.withValues(alpha: 0.45),
+                      ),
+                    ),
+                    child: Text(
+                      _headerDateFormat.format(widget.controller.now),
+                      style: textTheme.labelMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
           body: SafeArea(
             child: IndexedStack(
@@ -129,8 +184,8 @@ class _HomeShellState extends State<HomeShell> {
             destinations: const [
               NavigationDestination(
                 key: ValueKey('nav-dashboard'),
-                icon: Icon(Icons.home_outlined),
-                selectedIcon: Icon(Icons.home_rounded),
+                icon: Icon(Icons.today_outlined),
+                selectedIcon: Icon(Icons.today_rounded),
                 label: 'Dashboard',
               ),
               NavigationDestination(

@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import '../models/app_settings.dart';
 import '../models/mood_level.dart';
 import '../state/mood_controller.dart';
+import '../theme/app_theme.dart';
 import '../utils/export_formatter.dart';
+import '../widgets/mood_face_avatar.dart';
 import '../widgets/text_prompt_dialog.dart';
 
 /// App preferences: daily reminders, theme, custom mood labels, tags, export, and reset.
@@ -199,23 +201,48 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final brightness = Theme.of(context).brightness;
     final settings = controller.settings;
     final customTags = controller.tags.where((t) => !t.isDefault).toList();
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
       children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 16),
+          child: Text(
+            'Personalize your daily reflection rhythm and data.',
+            style: textTheme.bodyMedium?.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+          ),
+        ),
         _SectionTitle('Daily Reminder', textTheme: textTheme),
-        Card(
+        _SettingsCard(
+          brightness: brightness,
+          colors: colors,
           child: Column(
             children: [
               SwitchListTile(
                 key: const ValueKey('reminder-toggle'),
-                title: const Text('Daily check-in reminder'),
+                secondary: _IconBadge(
+                  icon: Icons.notifications_active_outlined,
+                  backgroundColor: colors.primaryContainer.withValues(alpha: 0.78),
+                  iconColor: colors.primary,
+                ),
+                title: Text(
+                  'Daily check-in reminder',
+                  style: textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 subtitle: Text(
                   settings.reminderEnabled
                       ? 'Scheduled daily at ${ExportFormatter.formatTimeOfDay(settings.reminderHour, settings.reminderMinute)}'
                       : 'Reminders paused',
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
                 ),
                 value: settings.reminderEnabled,
                 onChanged: (enabled) async {
@@ -236,8 +263,17 @@ class SettingsScreen extends StatelessWidget {
               const Divider(height: 1),
               ListTile(
                 key: const ValueKey('reminder-time-tile'),
-                leading: const Icon(Icons.schedule_rounded),
-                title: const Text('Reminder time'),
+                leading: _IconBadge(
+                  icon: Icons.schedule_rounded,
+                  backgroundColor: colors.tertiaryContainer.withValues(alpha: 0.8),
+                  iconColor: colors.onTertiaryContainer,
+                ),
+                title: Text(
+                  'Reminder time',
+                  style: textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 trailing: Text(
                   ExportFormatter.formatTimeOfDay(
                     settings.reminderHour,
@@ -245,7 +281,7 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   style: textTheme.titleSmall?.copyWith(
                     color: colors.primary,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
                 onTap: () => _pickReminderTime(context),
@@ -253,8 +289,21 @@ class SettingsScreen extends StatelessWidget {
               const Divider(height: 1),
               ListTile(
                 key: const ValueKey('test-reminder-tile'),
-                leading: const Icon(Icons.notifications_active_outlined),
-                title: const Text('Send test notification'),
+                leading: _IconBadge(
+                  icon: Icons.notifications_none_rounded,
+                  backgroundColor: colors.surfaceContainer,
+                  iconColor: colors.onSurfaceVariant,
+                ),
+                title: Text(
+                  'Send test notification',
+                  style: textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                trailing: Icon(
+                  Icons.chevron_right_rounded,
+                  color: colors.onSurfaceVariant,
+                ),
                 onTap: () async {
                   await controller.sendTestReminder();
                   if (!context.mounted) return;
@@ -266,27 +315,66 @@ class SettingsScreen extends StatelessWidget {
         ),
         const SizedBox(height: 20),
         _SectionTitle('Appearance', textTheme: textTheme),
-        Card(
+        _SettingsCard(
+          brightness: brightness,
+          colors: colors,
           child: Padding(
             padding: const EdgeInsets.all(14),
-            child: SegmentedButton<AppThemePreference>(
-              key: const ValueKey('theme-mode-selector'),
-              showSelectedIcon: false,
-              style: SegmentedButton.styleFrom(
-                visualDensity: VisualDensity.compact,
-              ),
-              segments: AppThemePreference.values
-                  .map(
-                    (pref) => ButtonSegment<AppThemePreference>(
-                      value: pref,
-                      label: Text(pref.label),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    _IconBadge(
+                      icon: Icons.palette_outlined,
+                      backgroundColor: colors.tertiaryContainer.withValues(
+                        alpha: 0.8,
+                      ),
+                      iconColor: colors.onTertiaryContainer,
                     ),
-                  )
-                  .toList(growable: false),
-              selected: {settings.themePreference},
-              onSelectionChanged: (selected) {
-                controller.updateThemePreference(selected.first);
-              },
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Theme preference',
+                            style: textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            'Warm cream light or dark espresso',
+                            style: textTheme.bodySmall?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                SegmentedButton<AppThemePreference>(
+                  key: const ValueKey('theme-mode-selector'),
+                  showSelectedIcon: false,
+                  style: SegmentedButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  segments: AppThemePreference.values
+                      .map(
+                        (pref) => ButtonSegment<AppThemePreference>(
+                          value: pref,
+                          label: Text(pref.label),
+                        ),
+                      )
+                      .toList(growable: false),
+                  selected: {settings.themePreference},
+                  onSelectionChanged: (selected) {
+                    controller.updateThemePreference(selected.first);
+                  },
+                ),
+              ],
             ),
           ),
         ),
@@ -301,17 +389,42 @@ class SettingsScreen extends StatelessWidget {
             ),
           ],
         ),
-        Card(
+        _SettingsCard(
+          brightness: brightness,
+          colors: colors,
           child: Column(
-            children: MoodLevel.values.map((level) {
-              final color = level.colorFor(Theme.of(context).brightness);
-              return ListTile(
-                key: ValueKey('mood-label-tile-${level.score}'),
-                leading: Icon(level.icon, color: color),
-                title: Text(settings.labelFor(level)),
-                subtitle: Text('Level ${level.score} • ${level.description}'),
-                trailing: const Icon(Icons.edit_outlined, size: 18),
-                onTap: () => _editMoodLabel(context, level),
+            children: MoodLevel.values.asMap().entries.map((item) {
+              final level = item.value;
+              return Column(
+                children: [
+                  if (item.key > 0) const Divider(height: 1),
+                  ListTile(
+                    key: ValueKey('mood-label-tile-${level.score}'),
+                    leading: MoodFaceAvatar(
+                      level: level,
+                      size: 34,
+                      showHalo: false,
+                    ),
+                    title: Text(
+                      settings.labelFor(level),
+                      style: textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Level ${level.score} • ${level.description}',
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                    trailing: Icon(
+                      Icons.edit_outlined,
+                      size: 18,
+                      color: colors.onSurfaceVariant,
+                    ),
+                    onTap: () => _editMoodLabel(context, level),
+                  ),
+                ],
               );
             }).toList(growable: false),
           ),
@@ -328,12 +441,18 @@ class SettingsScreen extends StatelessWidget {
             ),
           ],
         ),
-        Card(
+        _SettingsCard(
+          brightness: brightness,
+          colors: colors,
           child: customTags.isEmpty
-              ? const Padding(
-                  padding: EdgeInsets.all(16),
+              ? Padding(
+                  padding: const EdgeInsets.all(16),
                   child: Text(
                     'No custom tags yet. Default tags (Work, Family, Health, Friends, Sleep, Exercise) are always available.',
+                    style: textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                      height: 1.45,
+                    ),
                   ),
                 )
               : Padding(
@@ -360,44 +479,112 @@ class SettingsScreen extends StatelessWidget {
         ),
         const SizedBox(height: 20),
         _SectionTitle('Data & Backup', textTheme: textTheme),
-        Card(
+        _SettingsCard(
+          brightness: brightness,
+          colors: colors,
           child: Column(
             children: [
               ListTile(
                 key: const ValueKey('export-data-tile'),
-                leading: const Icon(Icons.download_rounded),
-                title: const Text('Export data as JSON'),
+                leading: _IconBadge(
+                  icon: Icons.download_rounded,
+                  backgroundColor: colors.surfaceContainer,
+                  iconColor: colors.onSurfaceVariant,
+                ),
+                title: Text(
+                  'Export data as JSON',
+                  style: textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 subtitle: Text(
                   '${controller.entries.length} check-in(s) stored locally',
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+                trailing: Icon(
+                  Icons.chevron_right_rounded,
+                  color: colors.onSurfaceVariant,
                 ),
                 onTap: () => _showExportDialog(context),
               ),
               const Divider(height: 1),
               ListTile(
                 key: const ValueKey('export-text-tile'),
-                leading: const Icon(Icons.description_outlined),
-                title: const Text('Export journal as plain text'),
-                subtitle: const Text('Readable summary of dates, moods, and notes'),
+                leading: _IconBadge(
+                  icon: Icons.description_outlined,
+                  backgroundColor: colors.surfaceContainer,
+                  iconColor: colors.onSurfaceVariant,
+                ),
+                title: Text(
+                  'Export journal as plain text',
+                  style: textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                subtitle: Text(
+                  'Readable summary of dates, moods, and notes',
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+                trailing: Icon(
+                  Icons.chevron_right_rounded,
+                  color: colors.onSurfaceVariant,
+                ),
                 onTap: () => _showPlainTextExportDialog(context),
               ),
               const Divider(height: 1),
               ListTile(
                 key: const ValueKey('export-markdown-tile'),
-                leading: const Icon(Icons.article_outlined),
-                title: const Text('Export journal as Markdown'),
-                subtitle: const Text('Formatted headings and tags for notes apps'),
+                leading: _IconBadge(
+                  icon: Icons.article_outlined,
+                  backgroundColor: colors.surfaceContainer,
+                  iconColor: colors.onSurfaceVariant,
+                ),
+                title: Text(
+                  'Export journal as Markdown',
+                  style: textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                subtitle: Text(
+                  'Formatted headings and tags for notes apps',
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+                trailing: Icon(
+                  Icons.chevron_right_rounded,
+                  color: colors.onSurfaceVariant,
+                ),
                 onTap: () => _showMarkdownExportDialog(context),
               ),
               const Divider(height: 1),
               ListTile(
                 key: const ValueKey('clear-all-data-tile'),
-                leading: Icon(Icons.delete_forever_rounded, color: colors.error),
+                leading: _IconBadge(
+                  icon: Icons.delete_forever_rounded,
+                  backgroundColor: colors.error.withValues(alpha: 0.14),
+                  iconColor: colors.error,
+                ),
                 title: Text(
                   'Clear all data',
-                  style: TextStyle(color: colors.error),
+                  style: textTheme.titleSmall?.copyWith(
+                    color: colors.error,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-                subtitle: const Text(
+                subtitle: Text(
                   'Delete all check-ins, journal notes, and custom tags',
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+                trailing: Icon(
+                  Icons.chevron_right_rounded,
+                  color: colors.error.withValues(alpha: 0.75),
                 ),
                 onTap: () => _confirmClearAll(context),
               ),
@@ -406,17 +593,91 @@ class SettingsScreen extends StatelessWidget {
         ),
         const SizedBox(height: 20),
         _SectionTitle('Privacy & About', textTheme: textTheme),
-        const Card(
-          key: ValueKey('about-privacy-card'),
+        _SettingsCard(
+          key: const ValueKey('about-privacy-card'),
+          brightness: brightness,
+          colors: colors,
           child: ListTile(
-            leading: Icon(Icons.lock_outline_rounded),
-            title: Text('MoodLog • 100% Local-Only'),
+            leading: _IconBadge(
+              icon: Icons.lock_outline_rounded,
+              backgroundColor: colors.secondaryContainer.withValues(alpha: 0.75),
+              iconColor: colors.primary,
+            ),
+            title: Text(
+              'MoodLog • 100% Local-Only',
+              style: textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
             subtitle: Text(
               'No accounts, no cloud sync, no trackers. Everything stays in your device SQLite database.',
+              style: textTheme.bodySmall?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
             ),
           ),
         ),
       ],
+    );
+  }
+}
+
+class _SettingsCard extends StatelessWidget {
+  const _SettingsCard({
+    super.key,
+    required this.brightness,
+    required this.colors,
+    required this.child,
+  });
+
+  final Brightness brightness;
+  final ColorScheme colors;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: colors.outlineVariant.withValues(
+            alpha: brightness == Brightness.dark ? 0.35 : 0.55,
+          ),
+        ),
+        boxShadow: AppTheme.softCardShadow(brightness),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        type: MaterialType.transparency,
+        child: child,
+      ),
+    );
+  }
+}
+
+class _IconBadge extends StatelessWidget {
+  const _IconBadge({
+    required this.icon,
+    required this.backgroundColor,
+    required this.iconColor,
+  });
+
+  final IconData icon;
+  final Color backgroundColor;
+  final Color iconColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 38,
+      height: 38,
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        shape: BoxShape.circle,
+      ),
+      alignment: Alignment.center,
+      child: Icon(icon, size: 20, color: iconColor),
     );
   }
 }
@@ -430,12 +691,12 @@ class _SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8, left: 4),
+      padding: const EdgeInsets.only(bottom: 8, left: 6),
       child: Text(
         title,
         style: textTheme.titleSmall?.copyWith(
-          fontWeight: FontWeight.w700,
-          color: Theme.of(context).colorScheme.primary,
+          fontWeight: FontWeight.w800,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
       ),
     );

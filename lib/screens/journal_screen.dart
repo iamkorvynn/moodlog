@@ -4,11 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import '../models/mood_entry.dart';
 import '../models/mood_level.dart';
 import '../state/mood_controller.dart';
+import '../utils/date_utils.dart';
 import '../utils/export_formatter.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/entry_card.dart';
+import '../widgets/mood_face_avatar.dart';
 
-/// Searchable journal history screen with mood/tag filtering and tap-to-edit.
+/// Searchable journal history screen with month dividers and mood/tag filtering.
 class JournalScreen extends StatefulWidget {
   const JournalScreen({
     super.key,
@@ -60,8 +62,32 @@ class _JournalScreenState extends State<JournalScreen> {
     );
   }
 
+  List<_JournalListItem> _groupByMonth(List<MoodEntry> entries) {
+    final groups = <String, List<MoodEntry>>{};
+    for (final entry in entries) {
+      final key = MoodDateUtils.monthYearLabel(entry.date);
+      groups.putIfAbsent(key, () => []).add(entry);
+    }
+
+    final items = <_JournalListItem>[];
+    for (final group in groups.entries) {
+      items.add(
+        _JournalListItem.header(
+          monthLabel: group.key,
+          count: group.value.length,
+        ),
+      );
+      for (final entry in group.value) {
+        items.add(_JournalListItem.entry(entry));
+      }
+    }
+    return items;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
     final allEntries = widget.controller.entries;
     final filtered = widget.controller.filterEntries(
       query: _query,
@@ -72,11 +98,12 @@ class _JournalScreenState extends State<JournalScreen> {
     final hasActiveFilters =
         _query.trim().isNotEmpty || _moodFilter != null || _tagFilter != null;
     final availableTags = widget.controller.tags;
+    final listItems = _groupByMonth(filtered);
 
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
           child: Semantics(
             textField: true,
             label: 'Search journal entries',
@@ -87,6 +114,20 @@ class _JournalScreenState extends State<JournalScreen> {
               decoration: InputDecoration(
                 hintText: 'Search notes, tags, or dates...',
                 prefixIcon: const Icon(Icons.search_rounded),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(999),
+                  borderSide: BorderSide.none,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(999),
+                  borderSide: BorderSide(
+                    color: colors.outlineVariant.withValues(alpha: 0.5),
+                  ),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(999),
+                  borderSide: BorderSide(color: colors.primary, width: 1.6),
+                ),
                 suffixIcon: _query.isNotEmpty
                     ? IconButton(
                         key: const ValueKey('journal-clear-search'),
@@ -103,7 +144,7 @@ class _JournalScreenState extends State<JournalScreen> {
           ),
         ),
         SizedBox(
-          height: 48,
+          height: 46,
           child: ListView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -113,6 +154,7 @@ class _JournalScreenState extends State<JournalScreen> {
                 child: FilterChip(
                   key: const ValueKey('journal-filter-all'),
                   label: const Text('All'),
+                  showCheckmark: false,
                   selected: _moodFilter == null,
                   onSelected: (_) => setState(() => _moodFilter = null),
                 ),
@@ -122,12 +164,13 @@ class _JournalScreenState extends State<JournalScreen> {
                   padding: const EdgeInsets.only(right: 8),
                   child: FilterChip(
                     key: ValueKey('journal-filter-${level.score}'),
-                    avatar: Icon(
-                      level.icon,
-                      size: 16,
-                      color: level.colorFor(Theme.of(context).brightness),
+                    avatar: MoodFaceAvatar(
+                      level: level,
+                      size: 18,
+                      showHalo: false,
                     ),
                     label: Text(settings.labelFor(level)),
+                    showCheckmark: false,
                     selected: _moodFilter == level.score,
                     onSelected: (_) {
                       setState(() {
@@ -144,7 +187,7 @@ class _JournalScreenState extends State<JournalScreen> {
         ),
         if (allEntries.isNotEmpty) ...[
           SizedBox(
-            height: 44,
+            height: 42,
             child: ListView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -154,6 +197,7 @@ class _JournalScreenState extends State<JournalScreen> {
                   child: FilterChip(
                     key: const ValueKey('journal-tag-filter-all'),
                     label: const Text('All tags'),
+                    showCheckmark: false,
                     selected: _tagFilter == null,
                     onSelected: (_) => setState(() => _tagFilter = null),
                   ),
@@ -165,6 +209,7 @@ class _JournalScreenState extends State<JournalScreen> {
                     child: FilterChip(
                       key: ValueKey('journal-tag-filter-${tag.name}'),
                       label: Text(tag.name),
+                      showCheckmark: false,
                       selected: selected,
                       onSelected: (_) {
                         setState(() {
@@ -186,8 +231,8 @@ class _JournalScreenState extends State<JournalScreen> {
                       ? 'Showing ${filtered.length} of ${allEntries.length} entries'
                       : '${allEntries.length} ${allEntries.length == 1 ? 'entry' : 'entries'}',
                   key: const ValueKey('journal-result-count'),
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  style: textTheme.labelMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
                   ),
                 ),
                 if (hasActiveFilters) ...[
@@ -232,19 +277,51 @@ class _JournalScreenState extends State<JournalScreen> {
                     ),
                   ],
                 )
-              : ListView.separated(
+              : ListView.builder(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
-                  itemCount: filtered.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 10),
+                  itemCount: listItems.length,
                   itemBuilder: (context, index) {
-                    final entry = filtered[index];
-                    return EntryCard(
-                      key: ValueKey('journal-entry-${entry.dateKey}'),
-                      entry: entry,
-                      settings: settings,
-                      now: widget.controller.now,
-                      onTap: () => widget.onEntryTap(entry),
-                      onCopyTap: () => _copyEntry(context, entry),
+                    final item = listItems[index];
+                    if (item.monthLabel != null) {
+                      return Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          4,
+                          index == 0 ? 4 : 14,
+                          4,
+                          8,
+                        ),
+                        child: Row(
+                          children: [
+                            Text(
+                              item.monthLabel!,
+                              style: textTheme.titleSmall?.copyWith(
+                                color: colors.onSurfaceVariant,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const Spacer(),
+                            Text(
+                              '${item.count} ${item.count == 1 ? 'entry' : 'entries'}',
+                              style: textTheme.labelSmall?.copyWith(
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+
+                    final entry = item.entry!;
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: EntryCard(
+                        key: ValueKey('journal-entry-${entry.dateKey}'),
+                        entry: entry,
+                        settings: settings,
+                        now: widget.controller.now,
+                        onTap: () => widget.onEntryTap(entry),
+                        onCopyTap: () => _copyEntry(context, entry),
+                      ),
                     );
                   },
                 ),
@@ -252,4 +329,19 @@ class _JournalScreenState extends State<JournalScreen> {
       ],
     );
   }
+}
+
+class _JournalListItem {
+  const _JournalListItem.header({
+    required this.monthLabel,
+    required this.count,
+  }) : entry = null;
+
+  const _JournalListItem.entry(this.entry)
+    : monthLabel = null,
+      count = 0;
+
+  final String? monthLabel;
+  final int count;
+  final MoodEntry? entry;
 }

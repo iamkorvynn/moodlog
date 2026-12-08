@@ -3,11 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import '../models/mood_entry.dart';
 import '../models/mood_level.dart';
 import '../state/mood_controller.dart';
+import '../theme/app_theme.dart';
 import '../utils/date_utils.dart';
 import '../widgets/mood_selector.dart';
 import '../widgets/tag_chip_selector.dart';
 
-/// Add/Edit daily mood check-in form using SingleChildScrollView + Column.
+/// Add/Edit daily mood check-in form styled after the Stitch Check-in design.
 class CheckInScreen extends StatefulWidget {
   const CheckInScreen({
     super.key,
@@ -165,6 +166,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final brightness = Theme.of(context).brightness;
     final existing = _existingEntry;
     final isEditing = existing != null;
     final isPastDate = !MoodDateUtils.isSameDay(
@@ -181,7 +183,16 @@ class _CheckInScreenState extends State<CheckInScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(isEditing ? 'Edit Check-In' : 'Daily Check-In'),
+        leading: IconButton(
+          tooltip: 'Close check-in',
+          onPressed: () => Navigator.of(context).pop(false),
+          icon: const Icon(Icons.close_rounded),
+        ),
+        centerTitle: true,
+        title: Text(
+          isEditing ? 'Edit Check-In' : 'Daily Check-In',
+          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+        ),
         actions: [
           if (isEditing)
             IconButton(
@@ -194,33 +205,62 @@ class _CheckInScreenState extends State<CheckInScreen> {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Card(
-                  color: colors.surfaceContainer,
-                  child: ListTile(
-                    key: const ValueKey('checkin-date-picker'),
-                    leading: Icon(
-                      Icons.calendar_today_rounded,
-                      color: colors.primary,
+                Container(
+                  decoration: BoxDecoration(
+                    color: colors.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: colors.outlineVariant.withValues(alpha: 0.5),
                     ),
-                    title: Text(
-                      dateLabel,
-                      style: textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: ListTile(
+                      key: const ValueKey('checkin-date-picker'),
+                      leading: Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: colors.primaryContainer.withValues(alpha: 0.8),
+                          shape: BoxShape.circle,
+                        ),
+                        alignment: Alignment.center,
+                        child: Icon(
+                          Icons.calendar_today_rounded,
+                          size: 18,
+                          color: colors.primary,
+                        ),
                       ),
+                      title: Text(
+                        dateLabel,
+                        style: textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      subtitle: Text(
+                        isEditing
+                            ? 'Updating entry for ${MoodDateUtils.formatDateKey(_selectedDate)}'
+                            : 'New entry for ${MoodDateUtils.formatDateKey(_selectedDate)}',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                      trailing: Text(
+                        'Change',
+                        style: textTheme.labelMedium?.copyWith(
+                          color: colors.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      onTap: _pickDate,
                     ),
-                    subtitle: Text(
-                      isEditing
-                          ? 'Updating entry for ${MoodDateUtils.formatDateKey(_selectedDate)}'
-                          : 'New entry for ${MoodDateUtils.formatDateKey(_selectedDate)}',
-                    ),
-                    trailing: const Text('Change'),
-                    onTap: _pickDate,
                   ),
                 ),
                 if (isPastDate) ...[
@@ -232,7 +272,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
                       vertical: 8,
                     ),
                     decoration: BoxDecoration(
-                      color: colors.secondaryContainer.withValues(alpha: 0.7),
+                      color: colors.secondaryContainer.withValues(alpha: 0.75),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
@@ -258,14 +298,15 @@ class _CheckInScreenState extends State<CheckInScreen> {
                     ),
                   ),
                 ],
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
                 Text(
                   'How are you feeling?',
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
+                  textAlign: TextAlign.center,
+                  style: textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 16),
                 MoodSelector(
                   selectedMood: _selectedMood,
                   settings: widget.controller.settings,
@@ -277,72 +318,50 @@ class _CheckInScreenState extends State<CheckInScreen> {
                   },
                 ),
                 if (selectedLevel != null) ...[
-                  const SizedBox(height: 10),
-                  Text(
-                    '${widget.controller.settings.labelFor(selectedLevel)} — ${selectedLevel.description}',
-                    key: const ValueKey('selected-mood-description'),
-                    style: textTheme.bodySmall?.copyWith(
-                      color: selectedLevel.colorFor(
-                        Theme.of(context).brightness,
+                  const SizedBox(height: 12),
+                  Center(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 6,
                       ),
-                      fontWeight: FontWeight.w600,
+                      decoration: BoxDecoration(
+                        color: selectedLevel
+                            .colorFor(brightness)
+                            .withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        '${widget.controller.settings.labelFor(selectedLevel)} — ${selectedLevel.description}',
+                        key: const ValueKey('selected-mood-description'),
+                        style: textTheme.bodySmall?.copyWith(
+                          color: selectedLevel.colorFor(brightness),
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
                   ),
                 ],
                 if (_showMoodError) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 10),
                   Text(
                     'Please select a mood from 1 to 5.',
                     key: const ValueKey('mood-validation-error'),
-                    style: textTheme.bodySmall?.copyWith(color: colors.error),
+                    textAlign: TextAlign.center,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: colors.error,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ],
-                const SizedBox(height: 24),
+                const SizedBox(height: 26),
                 Text(
-                  'Short journal note (optional)',
+                  'What’s been on your mind?',
                   style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
-                const SizedBox(height: 10),
-                TextFormField(
-                  key: const ValueKey('journal-note-field'),
-                  controller: _noteController,
-                  minLines: 3,
-                  maxLines: 6,
-                  maxLength: 1000,
-                  textCapitalization: TextCapitalization.sentences,
-                  onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(
-                    hintText:
-                        'Write a few sentences about your day, thoughts, or highlights...',
-                    suffixIcon: _noteController.text.isNotEmpty
-                        ? IconButton(
-                            key: const ValueKey('clear-note-button'),
-                            tooltip: 'Clear note',
-                            onPressed: () {
-                              _noteController.clear();
-                              setState(() {});
-                            },
-                            icon: const Icon(Icons.close_rounded),
-                          )
-                        : null,
-                  ),
-                  validator: (value) {
-                    if (value != null && value.length > 1000) {
-                      return 'Keep your note under 1,000 characters.';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 20),
-                Text(
-                  'Tags (optional)',
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
                 AnimatedBuilder(
                   animation: widget.controller,
                   builder: (context, _) {
@@ -353,6 +372,50 @@ class _CheckInScreenState extends State<CheckInScreen> {
                       onAddCustomTag: _handleAddCustomTag,
                     );
                   },
+                ),
+                const SizedBox(height: 24),
+                Text(
+                  'Short journal note (optional)',
+                  style: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: AppTheme.softCardShadow(brightness),
+                  ),
+                  child: TextFormField(
+                    key: const ValueKey('journal-note-field'),
+                    controller: _noteController,
+                    minLines: 4,
+                    maxLines: 6,
+                    maxLength: 1000,
+                    textCapitalization: TextCapitalization.sentences,
+                    onChanged: (_) => setState(() {}),
+                    decoration: InputDecoration(
+                      hintText:
+                          'Add a quick note about your day, thoughts, or highlights...',
+                      suffixIcon: _noteController.text.isNotEmpty
+                          ? IconButton(
+                              key: const ValueKey('clear-note-button'),
+                              tooltip: 'Clear note',
+                              onPressed: () {
+                                _noteController.clear();
+                                setState(() {});
+                              },
+                              icon: const Icon(Icons.close_rounded),
+                            )
+                          : null,
+                    ),
+                    validator: (value) {
+                      if (value != null && value.length > 1000) {
+                        return 'Keep your note under 1,000 characters.';
+                      }
+                      return null;
+                    },
+                  ),
                 ),
                 const SizedBox(height: 28),
                 FilledButton.icon(
